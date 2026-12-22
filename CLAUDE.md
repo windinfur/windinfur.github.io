@@ -4,75 +4,81 @@
 
 - 线上地址：https://windinfur.github.io/
 - 仓库：windinfur/windinfur.github.io（默认分支 master）
+- 站点代码在 `web/`；旧版 Vue 站已于 2026-11-11 清理
 
 ## 技术栈
 
-- Vue 3 + Vite 5（纯 JS，非 TS）
-- vue-router 4（history 模式，只有首页和文章页两条路由）
-- markdown-it：构建时把 Markdown 渲染成 HTML
-- 纯 CSS，无 UI 框架
+- Astro 7（静态输出，`output: 'static'`，`build.format: 'directory'`）
+- `@astrojs/vue` + Vue 3（留给后续交互工具，目前页面不需要 JS 岛屿）
+- Content Collections（`src/content.config.ts`，`astro/loaders` 的 glob loader）
+- Shiki 代码高亮（Astro 内置）
+- 原生 CSS + CSS 变量（`src/styles/tokens.css`）
+- `@astrojs/rss`、`@astrojs/sitemap`
 
-## 常用命令
+## 常用命令（在 `web/` 下执行）
 
 ```bash
-npm install       # 安装依赖
-npm run dev       # 本地开发 http://localhost:5173
-npm run build     # 构建到 dist/，并生成 dist/404.html
-npm run preview   # 本地预览构建产物
+cd web
+npm install
+npm run dev       # 本地开发
+npm run build     # 构建到 web/dist
+npm run preview   # 预览构建产物
 ```
 
-## 发布文章（核心流程）
+## 内容模型
 
-1. 在 `src/content/articles/` 新建一个 `.md` 文件。
-2. 文件顶部写 frontmatter（三行 `---` 包裹）：
+### 文章 `web/src/content/articles/*.md`
 
-   ```md
-   ---
-   title: 文章标题
-   date: 2026-09-06
-   tags: [Vue3, 部署]
-   desc: 首页卡片上显示的简介
-   ---
+frontmatter：`title`、`date`、`summary`、`tags`（可选）、`draft`（可选，true 不发布）
 
-   正文从这里开始，用 Markdown 写。
-   ```
+- 文件名即 slug：`hello-blog.md` → `/articles/hello-blog/`
+- 首页展示最新 3 篇，`/articles` 展示全部，按日期倒序
 
-3. 文件名就是文章网址：`first-post.md` → `/article/first-post`。
-4. 首页「文章」板块自动读取目录下所有 `.md`，按 `date` 倒序展示，**无需手动登记**。
-5. 提交并推送 `master` 即自动构建部署。
+### 作品 `web/src/content/works/*.md`
+
+`title`、`kind`（工具 / Demo / 软件）、`status`（可玩 / 开发中 / 计划中，可选）、`link`、`order`、`summary`
+
+### 小游戏 `web/src/content/games/*.md`
+
+`title`、`status`、`entry`（游戏地址）、`order`、`summary`
+
+- 游戏 HTML 放在 `web/public/games/`，访问 `/games/<文件名>.html`
+- 「修狗巨人」在 `web/public/game.html`，保持旧地址
 
 ## 目录结构
 
 ```
-├── index.html              # 入口
-├── vite.config.js          # base: '/'（GitHub Pages 用户主页根路径）
-├── package.json            # build = vite build + 复制 404.html
-├── scripts/copy-404.mjs    # 把 index.html 复制成 404.html（支持直达文章链接）
-├── src/
-│   ├── main.js             # 挂载 router
-│   ├── App.vue             # 整体框架：导航 + <router-view /> + 页脚
-│   ├── style.css           # 全局样式（宣纸 + 朱砂配色，含文章排版）
-│   ├── router/index.js     # 路由：/ 与 /article/:slug
-│   ├── views/
-│   │   ├── HomeView.vue    # 首页：Hero + 文章/小工具/Demo 板块
-│   │   └── ArticleView.vue # 文章阅读页
-│   └── content/
-│       ├── articles/*.md   # 文章都放这里
-│       └── articles/index.js # 构建时读取并解析所有 md，导出列表
-├── public/
-│   ├── favicon.svg
-│   └── game.html           # 独立小游戏「修狗巨人」，访问 /game.html
-└── .github/workflows/deploy.yml   # 自动部署工作流
+├── .github/workflows/deploy.yml   # 构建 web/ 并发布到 GitHub Pages
+├── spec/                          # 需求 / 设计 / 技术方案文档、design.pen
+└── web/                           # Astro 站点
+    ├── astro.config.mjs           # site / vue / sitemap / 关闭 devToolbar
+    ├── public/                    # favicon、hero.jpg、game.html、games/*.html
+    └── src/
+        ├── content.config.ts      # 三套集合的 schema
+        ├── styles/tokens.css      # 设计令牌 + 全部样式
+        ├── layouts/Base.astro     # 页头 + 页脚 + SEO 元信息
+        ├── components/            # Header / Footer / RowList
+        ├── content/               # articles / works / games
+        └── pages/                 # index / works / articles / games / about / rss.xml / 404
 ```
 
 ## 部署
 
-- 推送 `master` 分支即自动部署：GitHub Actions 构建 `dist/` 后用 `deploy-pages` 发布。
-- 仓库 Pages 的 Source 已设为 **GitHub Actions**（build_type: workflow），**不要改回分支部署**（否则会把源码当静态站、页面空白）。
-- `build` 脚本会复制 `dist/index.html` 为 `dist/404.html`，这样用户**直接打开** `/article/xxx` 链接时，GitHub Pages 会把应用交还给 vue-router 渲染，而不是 404。
+- 推送 `master` 自动触发 GitHub Actions：`working-directory: web`，`npm ci` + `npm run build`，上传 `web/dist`
+- 仓库 Pages 的 Source 必须是 **GitHub Actions**，不要改回分支部署
+- 静态生成每个页面都是独立 HTML，不再需要 404 兜底技巧
 
-## 关键约束
+## 设计规范（摘要）
 
-- 本地 Node 是 **v18.20.5**；最新 Vite 7 / vue-router 5 需要 Node 20.19+。**升级 Node 之前不要把 Vite 升到 7、vue-router 升到 5。**
-- 独立页面（如 game.html）放 `public/`，会原样复制到站点根路径，访问 `/game.html`。
-- 文章内容是作者自己写的，Markdown 渲染时关闭了 HTML（`html: false`），不需要消毒库。
+- 颜色：白底 `#fff`、主文字 `#111`、次级 `#555`、弱化 `#999`、分隔线 `#e9e9e9`、强调色 `#e45f48`
+- 桌面画板 1920 / 内容列 1280；手机 390 / 内容 350
+- 首页两屏：`.screen` 高度 `calc(100dvh - var(--header-h))`；下滑目标 `#below` 留出上边距
+- 字体：系统字体栈（Noto Sans SC → PingFang / 雅黑），未引入 Google Fonts
+- 首页插画目前是占位图 `web/public/hero.jpg`
+
+## 注意事项
+
+- Node 22（nvm 管理）
+- `devToolbar` 已在 `astro.config.mjs` 关闭，本地不会再出现底部圆角工具栏
+- 文档：`spec/需求文档.md`、`spec/设计文档.md`、`spec/技术方案文档.md`
+- `web/.gitignore` 忽略 `node_modules/`、`dist/`、`.astro/`
