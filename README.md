@@ -1,63 +1,44 @@
 # 不可以已
 
-学不可以已 —— 一个记录技术、分享工具与 Demo 的个人博客。
+学不可以已 —— 一个前端程序员的技术笔记与工具箱。
 
 线上地址：<https://windinfur.github.io/>
 
-## 技术栈
+## 快速开始
 
-- Astro 7（纯静态输出）
-- Vue 3 岛屿（`@astrojs/vue`，留给后续的交互工具）
-- Astro Content Collections（文章 / 作品 / 小游戏三套内容）
-- Shiki（构建时代码高亮）
-- 原生 CSS + CSS 变量
-
-## 本地开发
-
-站点代码在 `web/` 目录下：
+站点在 `web/` 目录（Astro 7，静态生成，需要 Node 22）：
 
 ```bash
 cd web
 npm install
-npm run dev
+npm run dev      # 本地开发
+npm run build    # 构建到 web/dist
+npm run preview  # 预览构建产物
 ```
 
-## 写文章
+## 目录
 
-在 `web/src/content/articles/` 下新建 `.md` 文件：
-
-```md
----
-title: 文章标题
-date: 2026-11-11
-summary: 列表和分享时显示的简介
-tags: [Vue, 部署]
----
-
-正文用 Markdown 写。
+```
+web/      站点源码（Astro + Content Collections）
+spec/     需求 / 设计 / 技术方案文档，设计稿 design.pen
+.github/  自动部署工作流
 ```
 
-文件名就是网址：`hello-blog.md` → `/articles/hello-blog/`。写完推送 `master` 即自动上线。
+## 写内容
 
-## 加一个作品 / 小游戏
+- 文章：在 `web/src/content/articles/` 新建 `.md`，文件名即网址（`xxx.md` → `/articles/xxx/`）
+- 作品：在 `web/src/content/works/` 新建 `.md`
+- 小游戏：HTML 放到 `web/public/games/`，再在 `web/src/content/games/` 新建 `.md` 登记
 
-- 作品：在 `web/src/content/works/` 新建 `.md`（`title` / `kind` / `status` / `order` / `link`）
-- 小游戏：把 HTML 放进 `web/public/games/`，再在 `web/src/content/games/` 新建 `.md`（`title` / `status` / `order` / `entry`）
+字段格式见 [技术方案文档](spec/技术方案文档.md) 第 5 节「内容模型」。提交并推送 `master` 后自动构建上线。
 
-## 构建与部署
+## 部署
 
-```bash
-cd web
-npm run build
-npm run preview
-```
-
-- 推送 `master` 后由 GitHub Actions 自动构建 `web/` 并发布到 GitHub Pages
-- 仓库 Settings → Pages 的 Source 需保持 **GitHub Actions**
+推送 `master` → GitHub Actions 构建 `web/` → 发布到 GitHub Pages。仓库 Settings → Pages 的 Source 需保持 **GitHub Actions**。
 
 ## 文档
 
-- [需求文档](spec/需求文档.md)
-- [设计文档](spec/设计文档.md)
-- [技术方案文档](spec/技术方案文档.md)
+- [需求文档](spec/需求文档.md)：目标、范围、功能、里程碑
+- [设计文档](spec/设计文档.md)：设计令牌、组件、页面规范
+- [技术方案文档](spec/技术方案文档.md)：技术选型、结构、内容模型、部署
 - 设计稿：`spec/ui/design.pen`

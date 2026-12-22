@@ -1,84 +1,49 @@
-# 不可以已 · 个人博客
+# 项目协作规范（面向 AI 助手）
 
-个人博客「不可以已」（学不可以已）。记录技术、分享自己写的小工具和 Demo。
+本文件只规定「怎么协作」和「改完要同步什么」。具体规范以 `spec/` 下的文档为准，不在本文件重复。
 
-- 线上地址：https://windinfur.github.io/
-- 仓库：windinfur/windinfur.github.io（默认分支 master）
-- 站点代码在 `web/`；旧版 Vue 站已于 2026-11-11 清理
+## 开工前先读
 
-## 技术栈
+按顺序读：
 
-- Astro 7（静态输出，`output: 'static'`，`build.format: 'directory'`）
-- `@astrojs/vue` + Vue 3（留给后续交互工具，目前页面不需要 JS 岛屿）
-- Content Collections（`src/content.config.ts`，`astro/loaders` 的 glob loader）
-- Shiki 代码高亮（Astro 内置）
-- 原生 CSS + CSS 变量（`src/styles/tokens.css`）
-- `@astrojs/rss`、`@astrojs/sitemap`
+1. `spec/需求文档.md` — 目标、范围、已确认决策、待确认事项
+2. `spec/设计文档.md` — 设计令牌、组件规范、页面规范
+3. `spec/技术方案文档.md` — 技术选型、目录结构、内容模型、部署
+4. `README.md` — 本地命令和写内容的最短路径
 
-## 常用命令（在 `web/` 下执行）
+## 文档分工（唯一事实来源）
 
-```bash
-cd web
-npm install
-npm run dev       # 本地开发
-npm run build     # 构建到 web/dist
-npm run preview   # 预览构建产物
-```
+| 主题 | 唯一来源 |
+| --- | --- |
+| 目标 / 范围 / 功能 / 里程碑 | `spec/需求文档.md` |
+| 视觉 / 布局 / 组件规范 | `spec/设计文档.md`（设计稿 `spec/ui/design.pen`） |
+| 技术选型 / 目录 / 内容字段 / 部署 | `spec/技术方案文档.md` |
+| 开发者快速上手 | `README.md` |
+| AI 协作约束 | 本文件 |
 
-## 内容模型
+同一信息只写在一处，其他地方用链接引用。
 
-### 文章 `web/src/content/articles/*.md`
+## 改动时必须遵守
 
-frontmatter：`title`、`date`、`summary`、`tags`（可选）、`draft`（可选，true 不发布）
+1. 按文档约定实现；发现代码与文档不一致时，先向用户确认，再同步修正文档
+2. 改动涉及的规范必须在同一次提交里更新对应文档：
+   - 加/改页面或功能 → 更新需求文档（涉及范围变化时）
+   - 改样式 / 布局 / 设计令牌 → 更新设计文档
+   - 改技术选型 / 目录 / 内容字段 / 部署 → 更新技术方案文档
+3. 新增依赖、框架、UI 库前先说明理由并写入技术方案文档
+4. 新增内容类型或字段：先改技术方案文档的「内容模型」，再改 `web/src/content.config.ts` 与页面
+5. 删除已废弃的代码或文档时，同步清理对它的引用
+6. 文档用中文，保持简短，删除过时内容
 
-- 文件名即 slug：`hello-blog.md` → `/articles/hello-blog/`
-- 首页展示最新 3 篇，`/articles` 展示全部，按日期倒序
+## 硬约束
 
-### 作品 `web/src/content/works/*.md`
+- Node 22；站点代码只在 `web/`（不要恢复根目录旧 Vue 代码）
+- 开发与构建命令在 `web/` 下执行
+- `.github/workflows/deploy.yml` 以 `web/` 为构建目录；GitHub Pages Source 必须是 GitHub Actions
+- `devToolbar` 保持关闭（`web/astro.config.mjs`）
+- 设计令牌与全部样式在 `web/src/styles/tokens.css`
 
-`title`、`kind`（工具 / Demo / 软件）、`status`（可玩 / 开发中 / 计划中，可选）、`link`、`order`、`summary`
+## 现状
 
-### 小游戏 `web/src/content/games/*.md`
-
-`title`、`status`、`entry`（游戏地址）、`order`、`summary`
-
-- 游戏 HTML 放在 `web/public/games/`，访问 `/games/<文件名>.html`
-- 「修狗巨人」在 `web/public/game.html`，保持旧地址
-
-## 目录结构
-
-```
-├── .github/workflows/deploy.yml   # 构建 web/ 并发布到 GitHub Pages
-├── spec/                          # 需求 / 设计 / 技术方案文档、design.pen
-└── web/                           # Astro 站点
-    ├── astro.config.mjs           # site / vue / sitemap / 关闭 devToolbar
-    ├── public/                    # favicon、hero.jpg、game.html、games/*.html
-    └── src/
-        ├── content.config.ts      # 三套集合的 schema
-        ├── styles/tokens.css      # 设计令牌 + 全部样式
-        ├── layouts/Base.astro     # 页头 + 页脚 + SEO 元信息
-        ├── components/            # Header / Footer / RowList
-        ├── content/               # articles / works / games
-        └── pages/                 # index / works / articles / games / about / rss.xml / 404
-```
-
-## 部署
-
-- 推送 `master` 自动触发 GitHub Actions：`working-directory: web`，`npm ci` + `npm run build`，上传 `web/dist`
-- 仓库 Pages 的 Source 必须是 **GitHub Actions**，不要改回分支部署
-- 静态生成每个页面都是独立 HTML，不再需要 404 兜底技巧
-
-## 设计规范（摘要）
-
-- 颜色：白底 `#fff`、主文字 `#111`、次级 `#555`、弱化 `#999`、分隔线 `#e9e9e9`、强调色 `#e45f48`
-- 桌面画板 1920 / 内容列 1280；手机 390 / 内容 350
-- 首页两屏：`.screen` 高度 `calc(100dvh - var(--header-h))`；下滑目标 `#below` 留出上边距
-- 字体：系统字体栈（Noto Sans SC → PingFang / 雅黑），未引入 Google Fonts
-- 首页插画目前是占位图 `web/public/hero.jpg`
-
-## 注意事项
-
-- Node 22（nvm 管理）
-- `devToolbar` 已在 `astro.config.mjs` 关闭，本地不会再出现底部圆角工具栏
-- 文档：`spec/需求文档.md`、`spec/设计文档.md`、`spec/技术方案文档.md`
-- `web/.gitignore` 忽略 `node_modules/`、`dist/`、`.astro/`
+- 站点已切换为 Astro 并上线（2026-10-11）
+- 里程碑与待办见 `spec/需求文档.md` 第 10 节
