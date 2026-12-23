@@ -23,13 +23,13 @@ const desc = description ?? '一个前端程序员的技术笔记与工具箱。
   </head>
   <body>
     <div class="wrap">
-      <div class="container">
-        <Header active={active} />
-        <main>
+      <Header active={active} />
+      <main class="site-main">
+        <div class="container">
           <slot />
-        </main>
-        <Footer />
-      </div>
+        </div>
+      </main>
+      <Footer />
     </div>
   </body>
 </html>

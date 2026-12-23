@@ -1,1 +1,13 @@
-<footer class="site-footer">© 2026 不可以已</footer>
+---
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="footer-copy">© {year} 不可以已 · 把技术写清楚，把四季过有趣。</p>
+    <nav class="footer-links" aria-label="站点链接">
+      <a href="https://github.com/windinfur" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="mailto:leeworkonly@163.com">Email</a>
+    </nav>
+  </div>
+</footer>

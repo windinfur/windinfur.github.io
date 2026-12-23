@@ -8,13 +8,73 @@ const nav = [
 ];
 ---
 <header class="site-header">
-  <a class="brand" href="/">
-    <span class="dot"></span>
-    <span>不可以已</span>
-  </a>
-  <nav class="nav">
-    {nav.map((item) => (
-      <a href={item.href} class={item.label === active ? 'is-active' : ''}>{item.label}</a>
-    ))}
-  </nav>
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="不可以已 · 首页">
+      <span class="brand-mark">不可以已</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-descriptor">SEASONAL NOTES</span>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      {nav.map((item) => (
+        <a
+          href={item.href}
+          class={item.label === active ? 'is-active' : ''}
+          aria-current={item.label === active ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <a class="header-link" href="https://github.com/windinfur" target="_blank" rel="noopener noreferrer">
+        GitHub
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M7 17 17 7"></path>
+          <path d="M7 7h10v10"></path>
+        </svg>
+      </a>
+
+      <details class="mobile-menu">
+        <summary class="menu-btn" aria-label="打开导航菜单">
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h16"></path>
+            <path d="M4 12h16"></path>
+            <path d="M4 17h16"></path>
+          </svg>
+        </summary>
+        <nav class="mobile-nav" aria-label="移动端导航">
+          {nav.map((item) => (
+            <a
+              href={item.href}
+              class={item.label === active ? 'is-active' : ''}
+              aria-current={item.label === active ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </details>
+    </div>
+  </div>
 </header>
