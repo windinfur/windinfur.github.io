@@ -20,7 +20,7 @@ const toast = ref('');
 const drag = reactive({ active: false, startX: 0, startY: 0, moved: false });
 
 const seasons = [
-  { key: 'winter', label: '冬 · 圣诞', current: true },
+  { key: 'winter', label: '冬 · 元旦', current: true },
   { key: 'spring', label: '春 · 花信', current: false },
   { key: 'summer', label: '夏 · 海风', current: false },
   { key: 'autumn', label: '秋 · 枫叶', current: false },
@@ -247,14 +247,14 @@ onBeforeUnmount(() => {
         class="stage-mascot-btn"
         :class="{ 'is-dragging': drag.active }"
         :style="mascotStyle"
-        aria-label="和圣诞雪人互动"
+        aria-label="和元旦雪人互动"
         aria-describedby="stage-hint"
         @click="onMascotClick"
       >
         <img
           class="stage-mascot"
           src="/seasonal/mascot-christmas.png"
-          alt="圣诞主题的雪人角色公仔"
+          alt="元旦主题的雪人角色公仔"
           width="529"
           height="835"
           fetchpriority="high"
@@ -285,7 +285,7 @@ onBeforeUnmount(() => {
 
       <span class="stage-badge">
         <span class="badge-dot" aria-hidden="true"></span>
-        WINTER · 圣诞限定
+        WINTER · 元旦限定
       </span>
 
       <div class="stage-controls" role="group" aria-label="角色视图控制">

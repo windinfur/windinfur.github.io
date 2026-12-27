@@ -436,8 +436,8 @@ button {
   min-height: calc(100vh - var(--header-h) - 81px);
   min-height: calc(100dvh - var(--header-h) - 81px);
   padding: 24px 0;
-  padding-top: clamp(24px, calc(81vh - 670px), 108px);
-  padding-top: clamp(24px, calc(81dvh - 670px), 108px);
+  padding-top: clamp(24px, calc(100vh - 852px), 108px);
+  padding-top: clamp(24px, calc(100dvh - 852px), 108px);
 }
 
 .hero-copy {
