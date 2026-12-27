@@ -37,7 +37,7 @@ const mascotStyle = computed(() => {
   }
   return {
     transform:
-      `translate3d(${(rotY.value * 0.9).toFixed(2)}px, ${(rotX.value * 0.7).toFixed(2)}px, 0) ` +
+      `perspective(900px) translate3d(${(rotY.value * 0.9).toFixed(2)}px, ${(rotX.value * 0.7).toFixed(2)}px, 0) ` +
       `rotateX(${rotX.value.toFixed(2)}deg) rotateY(${rotY.value.toFixed(2)}deg) ` +
       `rotate(${dragRotate.value.toFixed(2)}deg) scale(${scale.value})`,
   };

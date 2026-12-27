@@ -59,7 +59,7 @@
     --nav-size: 13px;
     --label-size: 11px;
     --meta-size: 12px;
-    --footer-size: 11.5px;
+    --footer-size: 12px;
   }
 }
 
@@ -78,7 +78,6 @@ body {
   font-family: var(--font-body);
   font-size: var(--body-size);
   line-height: 1.7;
-  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -157,7 +156,7 @@ button {
 
 .brand-descriptor {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.12em;
   color: var(--ink-3);
@@ -294,7 +293,7 @@ button {
     height: 16px;
   }
   .brand-descriptor {
-    font-size: 9.5px;
+    font-size: 10px;
     letter-spacing: 0.1em;
   }
 }
@@ -316,7 +315,7 @@ button {
 
 .footer-copy {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-3);
 }
 
@@ -350,7 +349,7 @@ button {
     text-align: center;
   }
   .footer-copy {
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .footer-links {
     gap: 16px;
@@ -372,7 +371,7 @@ button {
     "recent stage";
   column-gap: 40px;
   align-items: start;
-  padding: 29px 0 102px;
+  padding: clamp(16px, 3.02vh, 29px) 0 0;
 }
 
 .hero-copy {
@@ -407,11 +406,23 @@ button {
 .hero-headline {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(44px, 4.72vw, 68px);
+  font-size: 68px;
   font-weight: 600;
   line-height: 1.22;
   letter-spacing: -0.012em;
   color: var(--ink);
+}
+
+@media (max-width: 1360px) {
+  .hero-headline {
+    font-size: 58px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .hero-headline {
+    font-size: 48px;
+  }
 }
 
 .hero-intro {
@@ -460,7 +471,7 @@ button {
   padding: 0 8px;
   background: transparent;
   color: var(--ink);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
 }
 
@@ -473,7 +484,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 176px;
+  margin-top: clamp(40px, calc(45.83vh - 264px), 176px);
   min-width: 0;
 }
 
@@ -506,7 +517,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--accent-strong);
   transition: color 0.15s ease;
@@ -576,7 +587,7 @@ button {
 
 .recent-title {
   font-family: var(--font-serif);
-  font-size: 17.5px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.35;
   color: var(--ink);
@@ -588,13 +599,13 @@ button {
   align-items: center;
   gap: 8px;
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
 .recent-date {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .recent-sep {
@@ -639,7 +650,7 @@ button {
   }
   .hero-eyebrow {
     gap: 8px;
-    font-size: 9.5px;
+    font-size: 10px;
     letter-spacing: 0.12em;
   }
   .hero-headline {
@@ -647,7 +658,7 @@ button {
     line-height: 1.26;
   }
   .hero-intro {
-    font-size: 15.5px;
+    font-size: 16px;
     line-height: 1.78;
   }
   .hero-actions {
@@ -700,21 +711,21 @@ button {
   .recent-kicker {
     display: block;
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: 10px;
     font-weight: 500;
     color: var(--ink-3);
     line-height: 1.3;
   }
   .recent-title {
-    font-size: 16.5px;
+    font-size: 17px;
     line-height: 1.32;
   }
   .recent-meta {
     gap: 6px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .recent-date {
-    font-size: 11.5px;
+    font-size: 12px;
   }
 }
 
@@ -723,6 +734,10 @@ button {
   grid-area: stage;
   position: relative;
   width: 100%;
+  max-width: 688px;
+  max-width: min(688px, calc((100vh - 240px) * 1.0253));
+  max-width: min(688px, calc((100dvh - 240px) * 1.0253));
+  justify-self: end;
   min-width: 0;
 }
 
@@ -730,7 +745,6 @@ button {
   position: relative;
   width: 100%;
   aspect-ratio: 688 / 671;
-  perspective: 900px;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -786,8 +800,6 @@ button {
   border: 0;
   background: none;
   cursor: pointer;
-  transform-style: preserve-3d;
-  will-change: transform;
   transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
@@ -999,7 +1011,7 @@ button {
   background: var(--surface);
   color: var(--ink-2);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -1093,6 +1105,10 @@ button {
 }
 
 @media (max-width: 1023px) {
+  .seasonal-stage {
+    max-width: none;
+    justify-self: auto;
+  }
   .stage-visual {
     aspect-ratio: 346 / 370;
   }
@@ -1149,7 +1165,7 @@ button {
     gap: 6px;
     height: 34px;
     padding: 0 11px;
-    font-size: 9.5px;
+    font-size: 10px;
   }
   .badge-dot {
     width: 6px;
@@ -1164,7 +1180,7 @@ button {
     gap: 6px;
     min-height: 38px;
     padding: 0 12px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .stage-hint svg {
     width: 15px;
@@ -1180,7 +1196,7 @@ button {
   .season-btn {
     gap: 5px;
     padding: 0 4px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .season-dot {
     width: 5px;
@@ -1189,7 +1205,7 @@ button {
   .stage-toast {
     top: 0;
     right: 0;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 }
 
@@ -1411,14 +1427,14 @@ button {
 .article-body h2 {
   margin: 44px 0 18px;
   font-family: var(--font-serif);
-  font-size: calc(var(--body-size) * 1.65);
+  font-size: 30px;
   line-height: 1.4;
 }
 
 .article-body h3 {
   margin: 34px 0 14px;
   font-family: var(--font-serif);
-  font-size: calc(var(--body-size) * 1.3);
+  font-size: 22px;
 }
 
 .article-body p {
@@ -1444,12 +1460,12 @@ button {
   padding: 4px 0 4px 22px;
   border-left: 3px solid var(--accent);
   color: var(--ink-2);
-  font-size: calc(var(--body-size) * 1.1);
+  font-size: 20px;
 }
 
 .article-body code {
   font-family: var(--font-mono);
-  font-size: 0.88em;
+  font-size: 15px;
 }
 
 .article-body p code,
@@ -1482,6 +1498,18 @@ button {
   .article-body {
     padding: 28px 0 56px;
   }
+  .article-body h2 {
+    font-size: 24px;
+  }
+  .article-body code {
+    font-size: 13px;
+  }
+  .article-body h3 {
+    font-size: 18px;
+  }
+  .article-body blockquote {
+    font-size: 17px;
+  }
 }
 
 /* 关于页 */
@@ -1492,6 +1520,12 @@ button {
 
 .about-body p {
   margin: 0;
-  font-size: calc(var(--body-size) * 1.1);
+  font-size: 20px;
   line-height: 1.9;
+}
+
+@media (max-width: 1023px) {
+  .about-body p {
+    font-size: 17px;
+  }
 }
