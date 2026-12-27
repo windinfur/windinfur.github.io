@@ -22,9 +22,10 @@ const desc = description ?? '一个前端程序员的技术笔记与工具箱。
     <link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
     <div class="wrap">
       <Header active={active} />
-      <main class="site-main">
+      <main id="main-content" class="site-main" tabindex="-1">
         <div class="container">
           <slot />
         </div>

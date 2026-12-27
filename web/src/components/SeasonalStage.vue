@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 
 const MIN_SCALE = 0.85;
 const MAX_SCALE = 1.25;
+const SCALE_EPSILON = 0.001;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 const stageEl = ref(null);
@@ -19,10 +20,10 @@ const toast = ref('');
 const drag = reactive({ active: false, startX: 0, startY: 0, moved: false });
 
 const seasons = [
-  { key: 'winter', label: '冬 · 圣诞', dot: '#d98778', current: true },
-  { key: 'spring', label: '春 · 花信', dot: '#8fb8a3', current: false },
-  { key: 'summer', label: '夏 · 海风', dot: '#d8a85b', current: false },
-  { key: 'autumn', label: '秋 · 枫叶', dot: '#c77f5d', current: false },
+  { key: 'winter', label: '冬 · 圣诞', current: true },
+  { key: 'spring', label: '春 · 花信', current: false },
+  { key: 'summer', label: '夏 · 海风', current: false },
+  { key: 'autumn', label: '秋 · 枫叶', current: false },
 ];
 
 let mediaQuery = null;
@@ -30,6 +31,7 @@ let removeMediaListener = null;
 let toastTimer = 0;
 let bounceTimer = 0;
 let particleSeq = 0;
+const particleTimers = new Set();
 
 const mascotStyle = computed(() => {
   if (reducedMotion.value) {
@@ -51,6 +53,9 @@ const stageVars = computed(() => {
   };
 });
 
+const canZoomIn = computed(() => scale.value < MAX_SCALE - SCALE_EPSILON);
+const canZoomOut = computed(() => scale.value > MIN_SCALE + SCALE_EPSILON);
+
 function resetTilt() {
   rotX.value = 0;
   rotY.value = 0;
@@ -59,6 +64,7 @@ function resetTilt() {
 
 function onPointerDown(event) {
   if (reducedMotion.value) return;
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
   const target = event.target;
   if (target && typeof target.closest === 'function' && target.closest('.stage-controls')) return;
   drag.active = true;
@@ -134,20 +140,22 @@ function spawnParticles(event) {
       id: (particleSeq += 1),
       kind: i % 3 === 0 ? 'star' : 'flake',
       style: {
-        left: `${x}px`,
-        top: `${y}px`,
+        '--particle-x': `${x}px`,
+        '--particle-y': `${y}px`,
         '--dx': `${(Math.cos(angle) * distance).toFixed(1)}px`,
         '--dy': `${(Math.sin(angle) * distance - 12).toFixed(1)}px`,
         '--rot': `${Math.round(Math.random() * 160 - 80)}deg`,
-        color: i % 3 === 0 ? 'var(--gold)' : i % 2 === 0 ? 'var(--accent)' : 'var(--berry)',
+        '--particle-color': i % 3 === 0 ? 'var(--gold)' : i % 2 === 0 ? 'var(--accent)' : 'var(--berry)',
       },
     });
   }
   particles.value = [...particles.value, ...items];
   const ids = new Set(items.map((item) => item.id));
-  window.setTimeout(() => {
+  const timer = window.setTimeout(() => {
     particles.value = particles.value.filter((item) => !ids.has(item.id));
+    particleTimers.delete(timer);
   }, 800);
+  particleTimers.add(timer);
 }
 
 function onMascotClick(event) {
@@ -171,10 +179,20 @@ function zoomOut() {
 function resetView() {
   scale.value = 1;
   resetTilt();
+  window.clearTimeout(bounceTimer);
+  if (mascotBtn.value) mascotBtn.value.classList.remove('is-bouncing');
+}
+
+function clearToast() {
+  window.clearTimeout(toastTimer);
+  toast.value = '';
 }
 
 function selectSeason(season) {
-  if (season.current) return;
+  if (season.current) {
+    clearToast();
+    return;
+  }
   toast.value = `${season.label}，即将上线`;
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => {
@@ -203,6 +221,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointercancel', endDrag);
   window.clearTimeout(toastTimer);
   window.clearTimeout(bounceTimer);
+  particleTimers.forEach((timer) => window.clearTimeout(timer));
+  particleTimers.clear();
 });
 </script>
 
@@ -211,6 +231,7 @@ onBeforeUnmount(() => {
     <div
       ref="stageEl"
       class="stage-visual"
+      :class="{ 'is-dragging': drag.active }"
       :style="stageVars"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
@@ -227,6 +248,7 @@ onBeforeUnmount(() => {
         :class="{ 'is-dragging': drag.active }"
         :style="mascotStyle"
         aria-label="和圣诞雪人互动"
+        aria-describedby="stage-hint"
         @click="onMascotClick"
       >
         <img
@@ -235,6 +257,7 @@ onBeforeUnmount(() => {
           alt="圣诞主题的雪人角色公仔"
           width="529"
           height="835"
+          fetchpriority="high"
           draggable="false"
         />
       </button>
@@ -266,12 +289,26 @@ onBeforeUnmount(() => {
       </span>
 
       <div class="stage-controls" role="group" aria-label="角色视图控制">
-        <button type="button" class="icon-btn" aria-label="放大角色" title="放大" @click="zoomIn">
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="放大角色"
+          title="放大"
+          :disabled="!canZoomIn"
+          @click="zoomIn"
+        >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
         </button>
-        <button type="button" class="icon-btn" aria-label="缩小角色" title="缩小" @click="zoomOut">
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="缩小角色"
+          title="缩小"
+          :disabled="!canZoomOut"
+          @click="zoomOut"
+        >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M5 12h14" />
           </svg>
@@ -284,7 +321,7 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <span class="stage-hint">
+      <span id="stage-hint" class="stage-hint">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 12a8 8 0 1 1 2.6 5.9" />
           <path d="M4 6.5V12h5.5" />
@@ -317,11 +354,11 @@ onBeforeUnmount(() => {
         :aria-pressed="season.current ? 'true' : 'false'"
         @click="selectSeason(season)"
       >
-        <span class="season-dot" :style="{ background: season.dot }" aria-hidden="true"></span>
+        <span class="season-dot" :class="`season-dot--${season.key}`" aria-hidden="true"></span>
         {{ season.label }}
       </button>
     </div>
 
-    <p class="stage-toast" :class="{ 'is-visible': toast }" role="status" aria-live="polite">{{ toast }}</p>
+    <p class="stage-toast" :class="{ 'is-visible': toast }" role="status" aria-live="polite" aria-atomic="true">{{ toast }}</p>
   </section>
 </template>
